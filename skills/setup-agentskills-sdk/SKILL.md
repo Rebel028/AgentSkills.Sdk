@@ -104,4 +104,6 @@ Tell the Maintainer the Consumer Flag name (PackageId minus non-alphanumerics + 
 </PropertyGroup>
 ```
 
+Also mention the catch-all: consumers who pull several skill-shipping packages can set `<AgentSkills>claude-code;universal</AgentSkills>` once instead of every package's flag; the package's own flag still overrides it, and `none` opts a single package out.
+
 **Done when:** the snippet with the real flag name has been shown to the Maintainer.

@@ -80,6 +80,16 @@ Consumers of *your* package opt in per project (or once in `Directory.Build.prop
 </PropertyGroup>
 ```
 
+To opt **every** AgentSkills.Sdk-powered package in at once — instead of setting each package's flag — use the generic catch-all `<AgentSkills>`:
+
+```xml
+<PropertyGroup>
+  <AgentSkills>claude-code;universal</AgentSkills>
+</PropertyGroup>
+```
+
+A package's own flag, when set, wins over the catch-all for that package (restate the full token list to widen it). Set a package's flag to `none` to opt that one package out while the catch-all stays on for the rest.
+
 Tokens follow the [vercel-labs/skills](https://github.com/vercel-labs/skills#supported-agents) `--agent` ids: `claude-code` targets `.claude/skills/`; `universal`, `opencode`, `codex`, `cursor`, `gemini-cli`, `github-copilot`, `amp`, `cline`, `zed`, `warp` target `.agents/skills/`; a token containing `/` is a custom destination relative to the workspace root. Unknown tokens warn (AGSK101) and are skipped.
 
 The workspace root resolves via `$(AgentSkillsRoot)` → `$(SolutionDir)` → `.git` walk-up (8 levels) → project directory (with warning AGSK102).

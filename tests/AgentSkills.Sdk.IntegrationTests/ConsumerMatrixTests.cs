@@ -228,6 +228,29 @@ public sealed class ConsumerMatrixTests : IClassFixture<PackedFeedFixture>
     }
 
     [Fact]
+    public void Case11_catch_all_syncs_without_a_package_flag()
+    {
+        string consumer = _feed.CreateConsumer("case11", flagValue: null, catchAllValue: "universal");
+        _feed.Run("build", consumer);
+
+        string skillDirectory = Path.Combine(consumer, ".agents", "skills", SkillNameV1);
+        Assert.Equal(CompleteSkill, SyncedFiles(skillDirectory));
+        Assert.False(Directory.Exists(Path.Combine(consumer, ".claude")));
+    }
+
+    [Fact]
+    public void Case12_none_opts_a_package_out_under_the_catch_all()
+    {
+        string consumer = _feed.CreateConsumer("case12", flagValue: "none", catchAllValue: "universal");
+        string output = _feed.Run("build", consumer);
+
+        // Opted out: nothing synced, and 'none' raises no unknown-token warning.
+        Assert.DoesNotContain("AGSK101", output);
+        Assert.False(Directory.Exists(Path.Combine(consumer, ".agents")));
+        Assert.False(Directory.Exists(Path.Combine(consumer, ".claude")));
+    }
+
+    [Fact]
     public void Case10_multi_tfm_fixture_packs_single_content_set()
     {
         string output = _feed.Run(

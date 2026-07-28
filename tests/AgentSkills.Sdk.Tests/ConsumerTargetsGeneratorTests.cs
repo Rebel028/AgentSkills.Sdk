@@ -116,6 +116,33 @@ public sealed class ConsumerTargetsGeneratorTests
     }
 
     [Fact]
+    public void Catch_all_flag_participates_in_the_gate()
+    {
+        string targets = Render();
+        // Either the package flag or the generic catch-all fires the target.
+        Assert.Contains("'$(MyAwesomeEngineAgentSkills)' != '' OR '$(AgentSkills)' != ''", targets);
+    }
+
+    [Fact]
+    public void Effective_flag_prefers_specific_then_catch_all()
+    {
+        string targets = Render();
+        // Specific wins: effective flag seeds from the package flag, falls back to catch-all.
+        Assert.Contains("<_AgsEffectiveFlag_myawesome_engine_2_4_1_preview_3>$(MyAwesomeEngineAgentSkills)</_AgsEffectiveFlag_myawesome_engine_2_4_1_preview_3>", targets);
+        Assert.Contains("$(AgentSkills)</_AgsEffectiveFlag_myawesome_engine_2_4_1_preview_3>", targets);
+        // Tokens are read from the effective flag, not the raw package flag.
+        Assert.Contains("<_AgsTokensRaw_myawesome_engine_2_4_1_preview_3 Include=\"$(_AgsEffectiveFlag_myawesome_engine_2_4_1_preview_3)\" />", targets);
+    }
+
+    [Fact]
+    public void None_token_is_not_treated_as_unknown()
+    {
+        string targets = Render();
+        // 'none' is the opt-out sentinel: recognized, so AGSK101 excludes it.
+        Assert.Contains("'%(Identity)' != 'none'", targets);
+    }
+
+    [Fact]
     public void Custom_flag_name_is_respected()
     {
         string targets = Render(flag: "MyEngineSkills");

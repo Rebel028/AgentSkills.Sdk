@@ -622,6 +622,8 @@ appear as `{T}` or backtick references.
             {
                 unknownCondition.Append("'%(Identity)' != '").Append(token).Append("' And ");
             }
+            // 'none' is the opt-out sentinel: recognized, so it warns nothing.
+            unknownCondition.Append("'%(Identity)' != 'none' And ");
             unknownCondition.Append("'%(Identity)' != 'claude-code'");
             unknownCondition.Append(" And !$([System.String]::Copy('%(Identity)').Contains('/'))");
             unknownCondition.Append(" And !$([System.String]::Copy('%(Identity)').Contains('\\'))");
@@ -635,7 +637,15 @@ appear as `{T}` or backtick references.
 
   <Target Name=""AgentSkillsSync_{{TAG}}""
           BeforeTargets=""BeforeBuild""
-          Condition=""'$({{FLAG}})' != '' AND '$(DesignTimeBuild)' != 'true'"">
+          Condition=""('$({{FLAG}})' != '' OR '$(AgentSkills)' != '') AND '$(DesignTimeBuild)' != 'true'"">
+
+    <!-- 0. Effective Consumer Flag (catch-all): the package-specific flag wins
+         when set; otherwise the generic $(AgentSkills) catch-all applies. Set a
+         package flag to 'none' to opt that package out under an active catch-all. -->
+    <PropertyGroup>
+      <_AgsEffectiveFlag_{{TAG}}>$({{FLAG}})</_AgsEffectiveFlag_{{TAG}}>
+      <_AgsEffectiveFlag_{{TAG}} Condition=""'$(_AgsEffectiveFlag_{{TAG}})' == ''"">$(AgentSkills)</_AgsEffectiveFlag_{{TAG}}>
+    </PropertyGroup>
 
     <!-- 1. Workspace Root (ADR-0007): AgentSkillsRoot → SolutionDir → .git walk-up → project dir. -->
     <PropertyGroup>
@@ -650,9 +660,9 @@ appear as `{T}` or backtick references.
     <!-- 2. Agent Token → destination map (ADR-0005): exact match, case-insensitive,
          duplicates collapse; tokens with a path separator are custom destinations. -->
     <ItemGroup>
-      <_AgsTokensRaw_{{TAG}} Include=""$({{FLAG}})"" />
+      <_AgsTokensRaw_{{TAG}} Include=""$(_AgsEffectiveFlag_{{TAG}})"" />
       <!-- Lowercased per item: a property-function result is escaped, so
-           $({{FLAG}}.ToLowerInvariant()) would not split on semicolons. -->
+           $(_AgsEffectiveFlag_{{TAG}}.ToLowerInvariant()) would not split on semicolons. -->
       <_AgsTokensNorm_{{TAG}} Include=""$([System.String]::Copy('%(_AgsTokensRaw_{{TAG}}.Identity)').ToLowerInvariant())"" />
       <_AgsDest_{{TAG}} Include="".agents/skills"" Variant=""agents""
                 Condition=""{{AGENTSCOND}}"" />
