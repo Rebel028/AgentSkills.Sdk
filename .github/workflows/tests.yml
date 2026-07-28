@@ -1,0 +1,28 @@
+name: Tests
+
+# Runs the unit and integration suites on every PR and on pushes to the
+# long-lived branches. The two test projects both pack the SDK into
+# artifacts/packages, so they run as separate sequential steps — a single
+# solution-wide `dotnet test` runs the assemblies in parallel and they race
+# on that shared feed path.
+
+on:
+  push:
+    branches: [master, develop]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Unit tests
+        run: dotnet test tests/AgentSkills.Sdk.Tests -c Release
+
+      - name: Integration tests
+        run: dotnet test tests/AgentSkills.Sdk.IntegrationTests -c Release

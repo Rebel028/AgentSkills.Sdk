@@ -33,4 +33,5 @@ Documented for AgentSkills.Sdk **1.0.0**. If the installed major version differs
 ## Consumer side (for the hand-over snippet)
 
 - Consumer Flag value: semicolon list of Agent Tokens ([vercel-labs/skills](https://github.com/vercel-labs/skills#supported-agents) `--agent` ids). `claude-code` → `.claude/skills/`; `universal` and most others → `.agents/skills/`. Unknown token → warning AGSK101.
+- Catch-all: `<AgentSkills>` opts every AgentSkills.Sdk package in at once, same token grammar. A package's own flag wins over it (specific-wins); a package flag set to `none` opts that single package out under an active catch-all (no AGSK101).
 - Workspace root: `$(AgentSkillsRoot)` → `$(SolutionDir)` → `.git` walk-up (8 levels) → project directory (warning AGSK102).

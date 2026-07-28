@@ -7,7 +7,15 @@
 
   <Target Name="AgentSkillsSync_fixturelib_1_0_0"
           BeforeTargets="BeforeBuild"
-          Condition="'$(FixtureLibAgentSkills)' != '' AND '$(DesignTimeBuild)' != 'true'">
+          Condition="('$(FixtureLibAgentSkills)' != '' OR '$(AgentSkills)' != '') AND '$(DesignTimeBuild)' != 'true'">
+
+    <!-- 0. Effective Consumer Flag (catch-all): the package-specific flag wins
+         when set; otherwise the generic $(AgentSkills) catch-all applies. Set a
+         package flag to 'none' to opt that package out under an active catch-all. -->
+    <PropertyGroup>
+      <_AgsEffectiveFlag_fixturelib_1_0_0>$(FixtureLibAgentSkills)</_AgsEffectiveFlag_fixturelib_1_0_0>
+      <_AgsEffectiveFlag_fixturelib_1_0_0 Condition="'$(_AgsEffectiveFlag_fixturelib_1_0_0)' == ''">$(AgentSkills)</_AgsEffectiveFlag_fixturelib_1_0_0>
+    </PropertyGroup>
 
     <!-- 1. Workspace Root (ADR-0007): AgentSkillsRoot → SolutionDir → .git walk-up → project dir. -->
     <PropertyGroup>
@@ -30,9 +38,9 @@
     <!-- 2. Agent Token → destination map (ADR-0005): exact match, case-insensitive,
          duplicates collapse; tokens with a path separator are custom destinations. -->
     <ItemGroup>
-      <_AgsTokensRaw_fixturelib_1_0_0 Include="$(FixtureLibAgentSkills)" />
+      <_AgsTokensRaw_fixturelib_1_0_0 Include="$(_AgsEffectiveFlag_fixturelib_1_0_0)" />
       <!-- Lowercased per item: a property-function result is escaped, so
-           $(FixtureLibAgentSkills.ToLowerInvariant()) would not split on semicolons. -->
+           $(_AgsEffectiveFlag_fixturelib_1_0_0.ToLowerInvariant()) would not split on semicolons. -->
       <_AgsTokensNorm_fixturelib_1_0_0 Include="$([System.String]::Copy('%(_AgsTokensRaw_fixturelib_1_0_0.Identity)').ToLowerInvariant())" />
       <_AgsDest_fixturelib_1_0_0 Include=".agents/skills" Variant="agents"
                 Condition="'@(_AgsTokensNorm_fixturelib_1_0_0->AnyHaveMetadataValue('Identity', 'universal'))' == 'true' Or '@(_AgsTokensNorm_fixturelib_1_0_0->AnyHaveMetadataValue('Identity', 'opencode'))' == 'true' Or '@(_AgsTokensNorm_fixturelib_1_0_0->AnyHaveMetadataValue('Identity', 'codex'))' == 'true' Or '@(_AgsTokensNorm_fixturelib_1_0_0->AnyHaveMetadataValue('Identity', 'cursor'))' == 'true' Or '@(_AgsTokensNorm_fixturelib_1_0_0->AnyHaveMetadataValue('Identity', 'gemini-cli'))' == 'true' Or '@(_AgsTokensNorm_fixturelib_1_0_0->AnyHaveMetadataValue('Identity', 'github-copilot'))' == 'true' Or '@(_AgsTokensNorm_fixturelib_1_0_0->AnyHaveMetadataValue('Identity', 'amp'))' == 'true' Or '@(_AgsTokensNorm_fixturelib_1_0_0->AnyHaveMetadataValue('Identity', 'cline'))' == 'true' Or '@(_AgsTokensNorm_fixturelib_1_0_0->AnyHaveMetadataValue('Identity', 'zed'))' == 'true' Or '@(_AgsTokensNorm_fixturelib_1_0_0->AnyHaveMetadataValue('Identity', 'warp'))' == 'true'" />
@@ -43,7 +51,7 @@
     </ItemGroup>
     <Warning Code="AGSK101"
              Text="[FixtureLib] Unknown Agent Token '%(_AgsTokensNorm_fixturelib_1_0_0.Identity)' skipped."
-             Condition="'%(Identity)' != 'universal' And '%(Identity)' != 'opencode' And '%(Identity)' != 'codex' And '%(Identity)' != 'cursor' And '%(Identity)' != 'gemini-cli' And '%(Identity)' != 'github-copilot' And '%(Identity)' != 'amp' And '%(Identity)' != 'cline' And '%(Identity)' != 'zed' And '%(Identity)' != 'warp' And '%(Identity)' != 'claude-code' And !$([System.String]::Copy('%(Identity)').Contains('/')) And !$([System.String]::Copy('%(Identity)').Contains('\'))" />
+             Condition="'%(Identity)' != 'universal' And '%(Identity)' != 'opencode' And '%(Identity)' != 'codex' And '%(Identity)' != 'cursor' And '%(Identity)' != 'gemini-cli' And '%(Identity)' != 'github-copilot' And '%(Identity)' != 'amp' And '%(Identity)' != 'cline' And '%(Identity)' != 'zed' And '%(Identity)' != 'warp' And '%(Identity)' != 'none' And '%(Identity)' != 'claude-code' And !$([System.String]::Copy('%(Identity)').Contains('/')) And !$([System.String]::Copy('%(Identity)').Contains('\'))" />
 
     <!-- 3. Per-destination sync (ADR-0008): no-op once the Version Stamp exists —
          the directory name is version-unique and its content immutable. The stamp

@@ -28,9 +28,11 @@
 
   <!-- ExcludeAgentSkillsSdk=true produces the no-SDK baseline nupkg for byte-level comparison.
        Floating version: tests pack the SDK into the local feed first, so the
-       fixture must follow whatever version the SDK currently carries. -->
+       fixture must follow whatever version the SDK currently carries. The `*-*`
+       float includes prerelease builds (e.g. 1.1.0-rc1); a bare `*` only
+       resolves stable versions and fails NU1103 during an rc cycle. -->
   <ItemGroup Condition="'$(ExcludeAgentSkillsSdk)' != 'true'">
-    <PackageReference Include="AgentSkills.Sdk" Version="*" PrivateAssets="all" />
+    <PackageReference Include="AgentSkills.Sdk" Version="*-*" PrivateAssets="all" />
   </ItemGroup>
 
 </Project>

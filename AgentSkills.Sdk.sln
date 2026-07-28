@@ -11,6 +11,32 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AgentSkills.Sdk.Tests", "te
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AgentSkills.Sdk.IntegrationTests", "tests\AgentSkills.Sdk.IntegrationTests\AgentSkills.Sdk.IntegrationTests.csproj", "{708D7F95-4326-407F-8277-83AD8F97B9F9}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "skills", "skills", "{D495E42D-D1B5-4C69-9EC4-B95BF7333DA7}"
+	ProjectSection(SolutionItems) = preProject
+		skills\author-skill-docs\SKILL.md = skills\author-skill-docs\SKILL.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "author-skill-docs", "author-skill-docs", "{4E876C91-8ADB-4720-81E6-EB87E92CF784}"
+	ProjectSection(SolutionItems) = preProject
+		skills\author-skill-docs\SKILL.md = skills\author-skill-docs\SKILL.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "setup-agentskills-sdk", "setup-agentskills-sdk", "{E9D19675-EC70-4FD1-BD75-D871AC12471B}"
+	ProjectSection(SolutionItems) = preProject
+		skills\setup-agentskills-sdk\SKILL.md = skills\setup-agentskills-sdk\SKILL.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "references", "references", "{B986BE05-159D-4B67-89D2-DA01D3697264}"
+	ProjectSection(SolutionItems) = preProject
+		skills\author-skill-docs\references\body-template.md = skills\author-skill-docs\references\body-template.md
+		skills\author-skill-docs\references\reference-doc-templates.md = skills\author-skill-docs\references\reference-doc-templates.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "references", "references", "{05E65697-CC6D-45C7-BB07-73E30C1D2267}"
+	ProjectSection(SolutionItems) = preProject
+		skills\setup-agentskills-sdk\references\property-table.md = skills\setup-agentskills-sdk\references\property-table.md
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -65,5 +91,9 @@ Global
 		{B2BC81E5-C036-4464-BE2A-226279162B42} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{1E339005-77B3-4101-97A1-2D27709128DF} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{708D7F95-4326-407F-8277-83AD8F97B9F9} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{4E876C91-8ADB-4720-81E6-EB87E92CF784} = {D495E42D-D1B5-4C69-9EC4-B95BF7333DA7}
+		{E9D19675-EC70-4FD1-BD75-D871AC12471B} = {D495E42D-D1B5-4C69-9EC4-B95BF7333DA7}
+		{B986BE05-159D-4B67-89D2-DA01D3697264} = {4E876C91-8ADB-4720-81E6-EB87E92CF784}
+		{05E65697-CC6D-45C7-BB07-73E30C1D2267} = {E9D19675-EC70-4FD1-BD75-D871AC12471B}
 	EndGlobalSection
 EndGlobal
