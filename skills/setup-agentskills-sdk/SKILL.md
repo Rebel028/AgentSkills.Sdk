@@ -45,7 +45,10 @@ Scan the repo for `.md` files (exclude `bin/`, `obj/`, `node_modules/`, `.git/`)
 - **Skill Body** (`AgentSkillBodyFile`): one markdown file of agent-facing usage instructions, no frontmatter. Leaving it unset is valid if `<Description>` or `<PackageReadmeFile>` are set — the body is then scaffolded from them.
 - **Reference docs** (`AgentSkillReferenceFiles`): API docs, guides — propose a glob like `docs/**/*.md`.
 
-Ask the Maintainer to confirm or adjust. If no suitable `.md` files exist or they are **outdated**, **inconclusive** or clearly **too small to cover the project**. Ask the Maintainer, and invoke the `author-skill-docs` skill (the Authoring Skill, sibling Maintainer Skill in this repo) to draft them, then continue with the files it produced.
+Ask the Maintainer to confirm or adjust. Route by state, asking the Maintainer first:
+
+- **No suitable `.md` files exist** or they are clearly **too small to cover the project** → invoke the `author-skill-docs` skill (the Authoring Skill, sibling Maintainer Skill in this repo) to draft them, then continue with the files it produced.
+- **Docs exist but are stale or inconclusive** → invoke the `update-skill-docs` skill (sibling Maintainer Skill in this repo) to refresh them against the current API, then continue with the refreshed files.
 
 **Done when:** a body-file decision (path or scaffold) and a reference-file glob list are agreed.
 

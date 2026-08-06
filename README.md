@@ -18,7 +18,7 @@ Maintainers can install this repo's Maintainer Skills and let their coding agent
 npx skills add Rebel028/AgentSkills.Sdk
 ```
 
-Then call `/setup-agentskills-sdk` or ask the agent to "setup AgentSkills.Sdk" in your library repo — it installs the package, wires doc sources into the `.csproj`, and verifies the pack.
+Then call `/setup-agentskills-sdk` or ask the agent to "setup AgentSkills.Sdk" in your library repo — it installs the package, wires doc sources into the `.csproj`, and verifies the pack. When your package's API changes, `/update-skill-docs` refreshes the existing skill docs against the new surface; `/author-skill-docs` drafts them from scratch when the repo has none.
 
 ## Maintainer quick start
 
