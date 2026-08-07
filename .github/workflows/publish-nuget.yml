@@ -43,7 +43,14 @@ jobs:
         if: steps.version.outputs.changed == 'true'
         # -m:1 serializes the two test assemblies: both spawn dotnet pack of the
         # SDK project, which collides in obj/ when run concurrently.
-        run: dotnet test AgentSkills.Sdk.sln -c Release -m:1
+        # The solution restore covers tests/fixtures/FixtureLib, which resolves
+        # AgentSkills.Sdk from artifacts/packages and from nowhere else
+        # (packageSourceMapping). The test run packs the SDK there, but the
+        # solution restore happens first, so a fresh runner fails with NU1301 on
+        # the missing directory. Pack the SDK up front, as net8-compat.yml does.
+        run: |
+          dotnet pack src/AgentSkills.Sdk/AgentSkills.Sdk.csproj -c Release -o artifacts/packages
+          dotnet test AgentSkills.Sdk.sln -c Release -m:1
 
       - name: Pack
         if: steps.version.outputs.changed == 'true'
