@@ -308,10 +308,12 @@ appear as `{T}` or backtick references.
     }
 
     /// <summary>
-    /// The Pack Engine (ADR-0002): runs at the maintainer's pack time, per the
-    /// first target framework only (spec §5). Validates identity, composes both
-    /// SKILL.md Variants, renders the Consumer Targets, and returns every file
-    /// to embed in the nupkg as items with a PackagePath metadata value.
+    /// The Pack Engine (ADR-0002): runs at the maintainer's pack time, once per
+    /// inner build (spec §5). Validates identity, composes both SKILL.md
+    /// Variants, renders the Consumer Targets, and returns every file to embed
+    /// in the nupkg as items with a PackagePath metadata value. The Consumer
+    /// Targets are per framework; the rest of the content is TFM-neutral and
+    /// ships only when <see cref="IncludeSharedContent"/> is true.
     /// </summary>
     public sealed class AgentSkillsGeneratePackTask : Task
     {
@@ -334,6 +336,21 @@ appear as `{T}` or backtick references.
         /// <summary>Consumer Flag property name (derived or overridden).</summary>
         [Required]
         public string ConsumerFlagName { get; set; } = "";
+
+        /// <summary>
+        /// NuGet short folder name of this inner build's framework, for example
+        /// <c>net8.0</c>. The Consumer Targets go to <c>build/[this]/</c>, which
+        /// is what binds them to the same framework as <c>lib/</c>.
+        /// </summary>
+        [Required]
+        public string BuildFolderName { get; set; } = "";
+
+        /// <summary>
+        /// True on the first inner build only. Gates the TFM-neutral
+        /// <c>agent-assets/</c> content so that a multi-TFM pack contributes it
+        /// once instead of once per framework (which would fail with NU5118).
+        /// </summary>
+        public bool IncludeSharedContent { get; set; } = true;
 
         /// <summary>The maintainer's &lt;Description&gt;; used only for the scaffolded body.</summary>
         public string PackageDescription { get; set; } = "";
@@ -491,11 +508,33 @@ appear as `{T}` or backtick references.
             File.WriteAllText(stampPath, PackageVersion + "\n");
 
             List<ITaskItem> files = new List<ITaskItem>();
+
+            // The Consumer Targets are framework-scoped on purpose. A flat
+            // build/[PackageId].targets is an "any framework" asset, and NuGet's
+            // compatibility check accepts a package as compatible as soon as one
+            // asset group resolves — a build group counts. A consumer on a
+            // framework the package does not target therefore never saw NU1202;
+            // restore succeeded, no reference resolved, and the real failure
+            // surfaced as CS0234/CS0246 in the consumer's own code. Under
+            // build/[framework]/ the group resolves exactly when lib/ does.
+            //
+            // Note for a future skills-only package (IncludeBuildOutput=false, so
+            // no lib/ at all): framework scoping would restrict such a package to
+            // whatever frameworks its project happens to target, which carries no
+            // meaning when it ships no assemblies. That case needs the flat
+            // build/ path back, chosen from the presence of compile assets.
+            files.Add(PackageFile(targetsPath, "build/" + BuildFolderName + "/" + PackageId + ".targets"));
+
+            if (!IncludeSharedContent)
+            {
+                PackageFiles = files.ToArray();
+                return true;
+            }
+
             files.Add(PackageFile(claudePath, "agent-assets/SKILL.claude.md"));
             files.Add(PackageFile(agentsPath, "agent-assets/SKILL.agents.md"));
             files.Add(PackageFile(gitignorePath, "agent-assets/skill.gitignore"));
             files.Add(PackageFile(stampPath, "agent-assets/skill.stamp"));
-            files.Add(PackageFile(targetsPath, "build/" + PackageId + ".targets"));
 
             HashSet<string> payloadPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             AddPayload(files, payloadPaths, ReferenceFiles, "references");
@@ -681,19 +720,21 @@ appear as `{T}` or backtick references.
          The batched includes below run once per destination (stamp checked per
          destination) and expand the full payload into per-destination copy items;
          a single cross-batched Copy would put _AgsDest and payload metadata in
-         disjoint buckets and copy nothing. -->
+         disjoint buckets and copy nothing.
+         Two levels up: this file sits in build/[framework]/, the content it
+         copies sits in the TFM-neutral agent-assets/ at the package root. -->
     <ItemGroup>
-      <_AgsPayload_{{TAG}} Include=""$(MSBuildThisFileDirectory)../agent-assets/payload/**/*"" />
+      <_AgsPayload_{{TAG}} Include=""$(MSBuildThisFileDirectory)../../agent-assets/payload/**/*"" />
       <_AgsCopy_{{TAG}} Include=""@(_AgsPayload_{{TAG}})"" AgsDest=""%(_AgsDest_{{TAG}}.Identity)""
           Condition=""!Exists('$(_AgsRoot_{{TAG}})%(_AgsDest_{{TAG}}.Identity)/{{SKILLNAME}}/.agentskills-stamp')"" />
-      <_AgsSkill_{{TAG}} Include=""$(MSBuildThisFileDirectory)../agent-assets/SKILL.%(_AgsDest_{{TAG}}.Variant).md"" AgsDest=""%(_AgsDest_{{TAG}}.Identity)""
+      <_AgsSkill_{{TAG}} Include=""$(MSBuildThisFileDirectory)../../agent-assets/SKILL.%(_AgsDest_{{TAG}}.Variant).md"" AgsDest=""%(_AgsDest_{{TAG}}.Identity)""
           Condition=""!Exists('$(_AgsRoot_{{TAG}})%(_AgsDest_{{TAG}}.Identity)/{{SKILLNAME}}/.agentskills-stamp')"" />
       <!-- The synced directory gitignores itself. Both markers ship as packed
            files and arrive via Copy: unlike WriteLinesToFile, Copy retries and
            skips identical content, which makes concurrent first syncs safe. -->
-      <_AgsGitignore_{{TAG}} Include=""$(MSBuildThisFileDirectory)../agent-assets/skill.gitignore"" AgsDest=""%(_AgsDest_{{TAG}}.Identity)""
+      <_AgsGitignore_{{TAG}} Include=""$(MSBuildThisFileDirectory)../../agent-assets/skill.gitignore"" AgsDest=""%(_AgsDest_{{TAG}}.Identity)""
           Condition=""!Exists('$(_AgsRoot_{{TAG}})%(_AgsDest_{{TAG}}.Identity)/{{SKILLNAME}}/.agentskills-stamp')"" />
-      <_AgsStamp_{{TAG}} Include=""$(MSBuildThisFileDirectory)../agent-assets/skill.stamp"" AgsDest=""%(_AgsDest_{{TAG}}.Identity)""
+      <_AgsStamp_{{TAG}} Include=""$(MSBuildThisFileDirectory)../../agent-assets/skill.stamp"" AgsDest=""%(_AgsDest_{{TAG}}.Identity)""
           Condition=""!Exists('$(_AgsRoot_{{TAG}})%(_AgsDest_{{TAG}}.Identity)/{{SKILLNAME}}/.agentskills-stamp')"" />
     </ItemGroup>
 

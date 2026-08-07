@@ -4,7 +4,7 @@
 
 `AgentSkills.Sdk` — NuGet SDK that ships **agent skills** (SKILL.md, manifests) from a library package into the consumer's project on build, via MSBuild `.targets`.
 
-Consumer opts in declaratively in their `.csproj` via the per-package Consumer Flag (e.g. `<MyAwesomeEngineAgentSkills>claude-code;universal</MyAwesomeEngineAgentSkills>`); the packed `build/[PackageId].targets` copies skill files to the right per-agent directory (`.claude/skills/`, `.agents/skills/`, …). No wizard, no `.csproj` mutation, no `dotnet tool`.
+Consumer opts in declaratively in their `.csproj` via the per-package Consumer Flag (e.g. `<MyAwesomeEngineAgentSkills>claude-code;universal</MyAwesomeEngineAgentSkills>`); the packed `build/[framework]/[PackageId].targets` copies skill files to the right per-agent directory (`.claude/skills/`, `.agents/skills/`, …). No wizard, no `.csproj` mutation, no `dotnet tool`.
 
 Spec: `docs/spec.md`. Plan: `docs/plan.md`. Decisions: `docs/adr/`. Glossary: `CONTEXT.md`.
 

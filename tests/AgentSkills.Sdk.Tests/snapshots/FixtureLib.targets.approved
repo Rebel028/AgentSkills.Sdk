@@ -59,19 +59,21 @@
          The batched includes below run once per destination (stamp checked per
          destination) and expand the full payload into per-destination copy items;
          a single cross-batched Copy would put _AgsDest and payload metadata in
-         disjoint buckets and copy nothing. -->
+         disjoint buckets and copy nothing.
+         Two levels up: this file sits in build/[framework]/, the content it
+         copies sits in the TFM-neutral agent-assets/ at the package root. -->
     <ItemGroup>
-      <_AgsPayload_fixturelib_1_0_0 Include="$(MSBuildThisFileDirectory)../agent-assets/payload/**/*" />
+      <_AgsPayload_fixturelib_1_0_0 Include="$(MSBuildThisFileDirectory)../../agent-assets/payload/**/*" />
       <_AgsCopy_fixturelib_1_0_0 Include="@(_AgsPayload_fixturelib_1_0_0)" AgsDest="%(_AgsDest_fixturelib_1_0_0.Identity)"
           Condition="!Exists('$(_AgsRoot_fixturelib_1_0_0)%(_AgsDest_fixturelib_1_0_0.Identity)/use-fixturelib-v1-0-0/.agentskills-stamp')" />
-      <_AgsSkill_fixturelib_1_0_0 Include="$(MSBuildThisFileDirectory)../agent-assets/SKILL.%(_AgsDest_fixturelib_1_0_0.Variant).md" AgsDest="%(_AgsDest_fixturelib_1_0_0.Identity)"
+      <_AgsSkill_fixturelib_1_0_0 Include="$(MSBuildThisFileDirectory)../../agent-assets/SKILL.%(_AgsDest_fixturelib_1_0_0.Variant).md" AgsDest="%(_AgsDest_fixturelib_1_0_0.Identity)"
           Condition="!Exists('$(_AgsRoot_fixturelib_1_0_0)%(_AgsDest_fixturelib_1_0_0.Identity)/use-fixturelib-v1-0-0/.agentskills-stamp')" />
       <!-- The synced directory gitignores itself. Both markers ship as packed
            files and arrive via Copy: unlike WriteLinesToFile, Copy retries and
            skips identical content, which makes concurrent first syncs safe. -->
-      <_AgsGitignore_fixturelib_1_0_0 Include="$(MSBuildThisFileDirectory)../agent-assets/skill.gitignore" AgsDest="%(_AgsDest_fixturelib_1_0_0.Identity)"
+      <_AgsGitignore_fixturelib_1_0_0 Include="$(MSBuildThisFileDirectory)../../agent-assets/skill.gitignore" AgsDest="%(_AgsDest_fixturelib_1_0_0.Identity)"
           Condition="!Exists('$(_AgsRoot_fixturelib_1_0_0)%(_AgsDest_fixturelib_1_0_0.Identity)/use-fixturelib-v1-0-0/.agentskills-stamp')" />
-      <_AgsStamp_fixturelib_1_0_0 Include="$(MSBuildThisFileDirectory)../agent-assets/skill.stamp" AgsDest="%(_AgsDest_fixturelib_1_0_0.Identity)"
+      <_AgsStamp_fixturelib_1_0_0 Include="$(MSBuildThisFileDirectory)../../agent-assets/skill.stamp" AgsDest="%(_AgsDest_fixturelib_1_0_0.Identity)"
           Condition="!Exists('$(_AgsRoot_fixturelib_1_0_0)%(_AgsDest_fixturelib_1_0_0.Identity)/use-fixturelib-v1-0-0/.agentskills-stamp')" />
     </ItemGroup>
 

@@ -83,7 +83,7 @@ dotnet pack <csproj> -c Release
 unzip -l <path-to>.nupkg | grep -E 'agent-assets/|build/'
 ```
 
-The nupkg must contain `agent-assets/SKILL.claude.md`, `agent-assets/SKILL.agents.md`, and `build/<PackageId>.targets` (plus `agent-assets/payload/references/...` when reference files were wired). On an AGSK error, apply the fix and re-pack:
+The nupkg must contain `agent-assets/SKILL.claude.md`, `agent-assets/SKILL.agents.md`, and one `build/<framework>/<PackageId>.targets` for each framework the package targets (plus `agent-assets/payload/references/...` when reference files were wired). On an AGSK error, apply the fix and re-pack:
 
 | Error | Fix |
 |---|---|

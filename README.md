@@ -2,7 +2,7 @@
 
 [![NuGet](https://img.shields.io/nuget/v/AgentSkills.Sdk.svg)](https://www.nuget.org/packages/AgentSkills.Sdk/)
 
-Ship [agentskills.io](https://agentskills.io/specification)-compliant **agent skills** inside your NuGet package. At `dotnet pack` time the SDK composes a `SKILL.md` (two variants: Claude Code and spec-pure) plus your reference docs, assets and scripts into the nupkg, together with a generated, self-contained `build/<PackageId>.targets`. When a consumer opts in, that targets file copies the skill into their workspace's agent directories (`.claude/skills/`, `.agents/skills/`, …) on build.
+Ship [agentskills.io](https://agentskills.io/specification)-compliant **agent skills** inside your NuGet package. At `dotnet pack` time the SDK composes a `SKILL.md` (two variants: Claude Code and spec-pure) plus your reference docs, assets and scripts into the nupkg, together with a generated, self-contained `build/<framework>/<PackageId>.targets` — one copy per framework the package targets. When a consumer opts in, that targets file copies the skill into their workspace's agent directories (`.claude/skills/`, `.agents/skills/`, …) on build.
 
 - **Zero consumer footprint** — no transitive packages, no DLLs, no tasks on the consumer side; only declarative MSBuild XML.
 - **Explicit opt-in** — nothing is written unless the consumer sets the Consumer Flag.
@@ -95,6 +95,8 @@ Tokens follow the [vercel-labs/skills](https://github.com/vercel-labs/skills#sup
 The workspace root resolves via `$(AgentSkillsRoot)` → `$(SolutionDir)` → `.git` walk-up (8 levels) → project directory (with warning AGSK102).
 
 Skill directories are named `use-<packageid>-v<version>` — versions coexist; deleting `.agents/skills/use-<pkg>-*` is always safe (the current version re-syncs on the next build).
+
+The generated targets file is scoped to the frameworks your package targets (`build/net8.0/`, `build/netstandard2.0/`, …). A consumer on a framework your package does not support therefore gets the correct `NU1202` from restore.
 
 ## Diagnostics
 
