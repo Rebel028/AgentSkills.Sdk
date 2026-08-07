@@ -83,7 +83,7 @@ public sealed class PackLayoutTests
                 "agent-assets/payload/scripts/check.sh",
                 "agent-assets/skill.gitignore",
                 "agent-assets/skill.stamp",
-                "build/FixtureLib.targets",
+                "build/net10.0/FixtureLib.targets",
             };
             Assert.Equal(expected, skillEntries);
 

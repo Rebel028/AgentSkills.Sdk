@@ -72,6 +72,7 @@ public sealed class PackTaskTests : IDisposable
             StagingDirectory = Path.Combine(_workDirectory, "staging"),
             ProjectDirectory = _workDirectory,
             ConsumerFlagName = "FixtureLibAgentSkills",
+            BuildFolderName = "net10.0",
         };
     }
 
@@ -156,7 +157,35 @@ public sealed class PackTaskTests : IDisposable
         string[] packagePaths = task.PackageFiles.Select(f => f.GetMetadata("PackagePath")).ToArray();
         Assert.Contains("agent-assets/SKILL.claude.md", packagePaths);
         Assert.Contains("agent-assets/SKILL.agents.md", packagePaths);
-        Assert.Contains("build/FixtureLib.targets", packagePaths);
+        Assert.Contains("build/net10.0/FixtureLib.targets", packagePaths);
+    }
+
+    [Fact]
+    public void Build_folder_name_scopes_the_consumer_targets()
+    {
+        AgentSkillsGeneratePackTask task = NewTask();
+        task.BuildFolderName = "net10.0-windows10.0.19041";
+
+        Assert.True(task.Execute(), ErrorCodes());
+
+        string[] packagePaths = task.PackageFiles.Select(f => f.GetMetadata("PackagePath")).ToArray();
+        Assert.Contains("build/net10.0-windows10.0.19041/FixtureLib.targets", packagePaths);
+        // A flat build/ entry lets NuGet call the package compatible with every
+        // consumer framework, which hides NU1202 behind CS0234/CS0246.
+        Assert.DoesNotContain("build/FixtureLib.targets", packagePaths);
+    }
+
+    [Fact]
+    public void Later_target_frameworks_contribute_only_the_consumer_targets()
+    {
+        AgentSkillsGeneratePackTask task = NewTask();
+        task.BuildFolderName = "netstandard2.0";
+        task.IncludeSharedContent = false;
+
+        Assert.True(task.Execute(), ErrorCodes());
+
+        string[] packagePaths = task.PackageFiles.Select(f => f.GetMetadata("PackagePath")).ToArray();
+        Assert.Equal(new[] { "build/netstandard2.0/FixtureLib.targets" }, packagePaths);
     }
 
     [Fact]

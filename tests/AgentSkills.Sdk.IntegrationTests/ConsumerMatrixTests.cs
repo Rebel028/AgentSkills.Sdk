@@ -274,6 +274,23 @@ public sealed class ConsumerMatrixTests : IClassFixture<PackedFeedFixture>
         // Exactly one content set: no duplicated agent-assets entries.
         Assert.Equal(entries.Length, entries.Distinct(StringComparer.OrdinalIgnoreCase).Count());
         Assert.Single(entries, e => e == "agent-assets/SKILL.claude.md");
-        Assert.Single(entries, e => e == "build/FixtureLib.targets");
+        // One Consumer Targets copy per packed framework: the build/ group must
+        // resolve for the same frameworks lib/ does, or a consumer that lands on
+        // the second framework silently loses the skill sync.
+        Assert.Contains("build/net10.0/FixtureLib.targets", entries);
+        Assert.Contains("build/netstandard2.0/FixtureLib.targets", entries);
+    }
+
+    [Fact]
+    public void Case13_consumer_below_the_packed_framework_fails_with_NU1202()
+    {
+        // FixtureLib 1.0.0 in the shared feed targets net10.0 only. A net8.0
+        // consumer must be told the package is incompatible, not left to hit
+        // CS0234/CS0246 on an unresolved reference.
+        string consumer = _feed.CreateConsumer("case13", "universal", targetFramework: "net8.0");
+        string output = _feed.RunAllowFailure("build", consumer, out int exitCode);
+
+        Assert.True(exitCode != 0, "expected the build to fail:\n" + output);
+        Assert.Contains("NU1202", output);
     }
 }

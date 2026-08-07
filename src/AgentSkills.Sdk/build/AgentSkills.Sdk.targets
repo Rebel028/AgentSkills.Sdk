@@ -31,13 +31,19 @@
     <_DocumentationFileProduced>true</_DocumentationFileProduced>
   </PropertyGroup>
 
-  <!-- First-TFM guard (spec §5): package content is contributed only from the
-       first inner build so multi-TFM packs don't emit duplicate paths. For
-       single-TFM projects TargetFrameworks is empty and the guard is a no-op. -->
+  <!-- First-TFM guard (spec §5): the TFM-neutral agent-assets/ content is
+       contributed only from the first inner build so multi-TFM packs don't emit
+       duplicate paths (NU5118). The Consumer Targets are NOT under this guard —
+       they live in build/[framework]/ and every packed framework needs its own
+       copy. For single-TFM projects TargetFrameworks is empty and the guard is
+       always true. -->
   <PropertyGroup>
     <_AgentSkillsFirstTargetFramework Condition="'$(TargetFrameworks)' != ''">$(TargetFrameworks.Split(';')[0])</_AgentSkillsFirstTargetFramework>
     <_AgentSkillsFirstTargetFramework Condition="'$(_AgentSkillsFirstTargetFramework)' == ''">$(TargetFramework)</_AgentSkillsFirstTargetFramework>
     <_AgentSkillsIsFirstTargetFramework Condition="'$(TargetFramework)' != '' AND '$(TargetFramework)' == '$(_AgentSkillsFirstTargetFramework)'">true</_AgentSkillsIsFirstTargetFramework>
+    <!-- Explicit false: the value feeds a bool task parameter, which rejects an
+         empty string. -->
+    <_AgentSkillsIsFirstTargetFramework Condition="'$(_AgentSkillsIsFirstTargetFramework)' == ''">false</_AgentSkillsIsFirstTargetFramework>
   </PropertyGroup>
 
   <!-- Supported NuGet extension point for adding package files (spec §5);
@@ -66,12 +72,24 @@
           Condition="'$(GenerateAgentSkills)' == 'true'">
   </Target>
 
-  <!-- Runs once per inner build via TargetsForTfmSpecificContentInPackage;
-       the first-TFM guard keeps multi-TFM packs free of duplicate paths.
+  <!-- Runs once per inner build via TargetsForTfmSpecificContentInPackage.
        All properties here resolve at execution time, after NuGet's pack
        defaults (PackageId, PackageVersion) have been applied. -->
   <Target Name="_AgentSkillsTfmSpecificContent"
-          Condition="'$(GenerateAgentSkills)' == 'true' AND '$(_AgentSkillsIsFirstTargetFramework)' == 'true'">
+          Condition="'$(GenerateAgentSkills)' == 'true'">
+
+    <!-- The nupkg folder name for this inner build's framework. $(TargetFramework)
+         is an MSBuild identifier and can differ from it: it may be a maintainer
+         defined alias, and platform frameworks normalize (net10.0-windows10.0.19041.0
+         becomes net10.0-windows10.0.19041). A folder name NuGet cannot parse is
+         treated as an unsupported framework, and the Consumer Targets are then
+         dropped with no diagnostic. GetNuGetShortFolderName ships with the .NET
+         SDK (verified on 8 and 10) and is registered for every project by
+         Microsoft.NET.PackProjectTool.props. -->
+    <GetNuGetShortFolderName TargetFrameworkMoniker="$(TargetFrameworkMoniker)"
+                             TargetPlatformMoniker="$(TargetPlatformMoniker)">
+      <Output TaskParameter="NuGetShortFolderName" PropertyName="_AgentSkillsBuildFolderName" />
+    </GetNuGetShortFolderName>
 
     <AgentSkillsGeneratePackTask
         PackageId="$(PackageId)"
@@ -79,6 +97,8 @@
         StagingDirectory="$(IntermediateOutputPath)agentskills\"
         ProjectDirectory="$(MSBuildProjectDirectory)"
         ConsumerFlagName="$(AgentSkillsConsumerFlag)"
+        BuildFolderName="$(_AgentSkillsBuildFolderName)"
+        IncludeSharedContent="$(_AgentSkillsIsFirstTargetFramework)"
         PackageDescription="$(Description)"
         NameOverride="$(AgentSkillNameOverride)"
         DescriptionOverride="$(AgentSkillDescriptionOverride)"

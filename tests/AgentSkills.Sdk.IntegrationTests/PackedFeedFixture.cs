@@ -114,7 +114,8 @@ public sealed class PackedFeedFixture : IDisposable
         string packageVersion = "1.0.0",
         bool withGitDirectory = true,
         string? parentDirectory = null,
-        string? catchAllValue = null)
+        string? catchAllValue = null,
+        string targetFramework = "net10.0")
     {
         string directory = Path.Combine(parentDirectory ?? WorkRoot, name);
         Directory.CreateDirectory(directory);
@@ -123,7 +124,8 @@ public sealed class PackedFeedFixture : IDisposable
             Directory.CreateDirectory(Path.Combine(directory, ".git"));
         }
         WriteNugetConfig(directory);
-        WriteConsumerProject(Path.Combine(directory, name + ".csproj"), flagValue, packageVersion, catchAllValue);
+        WriteConsumerProject(
+            Path.Combine(directory, name + ".csproj"), flagValue, packageVersion, catchAllValue, targetFramework);
         return directory;
     }
 
@@ -134,11 +136,16 @@ public sealed class PackedFeedFixture : IDisposable
             + $"    <add key=\"local\" value=\"{FeedDirectory}\" />\n  </packageSources>\n</configuration>\n");
     }
 
-    public void WriteConsumerProject(string projectPath, string? flagValue, string packageVersion = "1.0.0", string? catchAllValue = null)
+    public void WriteConsumerProject(
+        string projectPath,
+        string? flagValue,
+        string packageVersion = "1.0.0",
+        string? catchAllValue = null,
+        string targetFramework = "net10.0")
     {
         StringBuilder project = new StringBuilder();
         project.Append("<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n");
-        project.Append("    <TargetFramework>net10.0</TargetFramework>\n");
+        project.Append("    <TargetFramework>").Append(targetFramework).Append("</TargetFramework>\n");
         if (catchAllValue != null)
         {
             project.Append("    <AgentSkills>").Append(catchAllValue).Append("</AgentSkills>\n");
