@@ -1,6 +1,6 @@
 ---
 name: update-skill-docs
-description: Refresh a package's existing skill docs (Skill Body plus reference docs) when its API has changed — release prep, renamed or added members, obsolete sections, stale snippets or pitfalls. Use when a Maintainer says "update the skill docs", "the docs are out of date", "refresh the docs for the new release", or when chained from the setup-agentskills-sdk skill because the repo's docs exist but are stale.
+description: Refresh a package's existing skill docs (Skill Body plus reference docs) when its API has changed — release prep, renamed or added members, obsolete sections, stale snippets or pitfalls. Use when making api changes in a project with AgentSkills.Sdk that need to be reflected in docs or when a Maintainer explicitly says "update the skill docs", "the docs are out of date", "refresh the docs for the new release", or when chained from the setup-agentskills-sdk skill because the repo's docs exist but are stale.
 ---
 
 # Update Skill Docs
